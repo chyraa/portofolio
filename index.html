@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Chindy — My Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Sora:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #05070d;
+    --bg-soft: #0b0f1a;
+    --panel: #11182b;
+    --line: rgba(255,255,255,0.08);
+    --text: #e8edf7;
+    --muted: #8b96b0;
+    --accent: #7cf7d0;   /* aurora mint */
+    --accent2: #ff8a5c;  /* mars/orange flare */
+    --accent-dim: rgba(124,247,208,0.12);
+    --font-display: "Sora", sans-serif;
+    --font-body: "Space Grotesk", sans-serif;
+    --font-mono: "JetBrains Mono", monospace;
+  }
+
+  *{margin:0; padding:0; box-sizing:border-box;}
+  html{scroll-behavior:smooth; scroll-snap-type:y proximity;}
+  body{
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    overflow-x:hidden;
+    line-height:1.6;
+  }
+  ::selection{background:var(--accent); color:#06140f;}
+
+  /* ===== Starfield Background ===== */
+  #stars-canvas{
+    position:fixed; inset:0; z-index:0;
+    width:100%; height:100%;
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(124,247,208,0.06), transparent 40%),
+      radial-gradient(ellipse at 80% 70%, rgba(255,138,92,0.05), transparent 45%),
+      linear-gradient(180deg, #05070d 0%, #070a14 50%, #05070d 100%);
+  }
+
+  .content{position:relative; z-index:1;}
+
+  a{color:var(--accent); text-decoration:none;}
+
+  /* ===== Layout ===== */
+  .wrap{max-width:1100px; margin:0 auto; padding:0 24px;}
+  section{
+    padding:140px 0 120px; position:relative;
+    min-height:100vh; display:flex; flex-direction:column; justify-content:center;
+    scroll-snap-align:start;
+  }
+  @media(max-width:860px){
+    section{min-height:auto; padding:100px 0 60px;}
+    html{scroll-snap-type:none;}
+  }
+  .eyebrow{
+    font-family:var(--font-mono);
+    font-size:13px;
+    letter-spacing:0.25em;
+    text-transform:uppercase;
+    color:var(--accent);
+    display:flex; align-items:center; gap:12px;
+    margin-bottom:24px;
+  }
+  .eyebrow::before{
+    content:""; display:block; width:28px; height:1px; background:var(--accent);
+  }
+  h2{
+    font-family:var(--font-display);
+    font-weight:800;
+    font-size:clamp(28px, 4vw, 44px);
+    letter-spacing:-0.01em;
+    margin-top:24px;
+    margin-bottom:48px;
+  }
+
+  /* ===== Nav ===== */
+  nav{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    backdrop-filter: blur(12px);
+    background: rgba(5,7,13,0.6);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{
+    max-width:1100px; margin:0 auto; padding:18px 24px;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .logo{
+    font-family:var(--font-mono); font-size:14px; letter-spacing:0.15em;
+    color:var(--text); display:flex; align-items:center; gap:8px;
+  }
+  .logo .dot{width:8px; height:8px; border-radius:50%; background:var(--accent); box-shadow:0 0 12px var(--accent);}
+  .nav-links{display:flex; gap:32px; font-size:14px; font-family:var(--font-mono);}
+  .nav-links a{color:var(--muted); transition:color .2s;}
+  .nav-links a:hover{color:var(--accent);}
+  .nav-toggle{display:none;}
+
+  @media(max-width:768px){
+    .nav-links{
+      position:fixed; top:60px; right:0; height:calc(100vh - 60px);
+      background:var(--bg-soft); flex-direction:column; gap:0;
+      width:220px; padding:24px; transform:translateX(100%);
+      transition:transform .3s ease; border-left:1px solid var(--line);
+    }
+    .nav-links.open{transform:translateX(0);}
+    .nav-links a{padding:14px 0; border-bottom:1px solid var(--line);}
+    .nav-toggle{
+      display:block; background:none; border:none; color:var(--text);
+      font-size:24px; cursor:pointer; font-family:var(--font-mono);
+    }
+  }
+
+  /* ===== Hero ===== */
+  .hero{
+    min-height:100vh; display:flex; flex-direction:column; justify-content:center;
+    padding-top:80px;
+    align-items:center;
+    text-align:center;
+  }
+  .hero-tag,
+  .hero-cta{
+    justify-content:center;
+  }
+  .hero-tag{
+    font-family:var(--font-mono); font-size:13px; letter-spacing:0.3em;
+    text-transform:uppercase; color:var(--muted); margin-bottom:24px;
+    display:flex; align-items:center; gap:14px;
+  }
+  .hero-tag .pulse{
+    width:10px; height:10px; border-radius:50%; background:var(--accent);
+    box-shadow:0 0 0 0 rgba(124,247,208,0.6);
+    animation:pulse 2s infinite;
+  }
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(124,247,208,0.5);}
+    70%{box-shadow:0 0 0 10px rgba(124,247,208,0);}
+    100%{box-shadow:0 0 0 0 rgba(124,247,208,0);}
+  }
+  .hero h1{
+    font-family:var(--font-display);
+    font-weight:800;
+    font-size:clamp(48px, 9vw, 104px);
+    line-height:1.02;
+    letter-spacing:-0.02em;
+    margin-bottom:24px;
+  }
+  .hero h1 .accent{
+    background:linear-gradient(120deg, var(--accent), var(--accent2));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero-sub{
+    font-family:var(--font-display); font-weight:300;
+    font-size:clamp(20px,3vw,32px); color:var(--muted); margin-bottom:24px;
+    letter-spacing:0.02em;
+  }
+  .hero p.lead{
+    font-size:clamp(16px,2vw,20px); color:var(--muted); max-width:620px; margin-bottom:40px;
+    margin-left:auto;
+    margin-right:auto;
+  }
+  .hero-cta{display:flex; gap:16px; flex-wrap:wrap;}
+  .btn{
+    font-family:var(--font-mono); font-size:14px; letter-spacing:0.05em;
+    padding:14px 28px; border-radius:2px; transition:all .25s; cursor:pointer;
+    display:inline-flex; align-items:center; gap:10px; border:1px solid var(--line);
+  }
+  .btn-primary{
+    background:var(--accent); color:#06140f; border:1px solid var(--accent); font-weight:600;
+  }
+  .btn-primary:hover{box-shadow:0 0 24px rgba(124,247,208,0.4); transform:translateY(-2px);}
+  .btn-ghost{color:var(--text); background:transparent;}
+  .btn-ghost:hover{border-color:var(--accent); color:var(--accent);}
+
+  .hero-coords{
+    position:absolute; bottom:48px; right:24px;
+    font-family:var(--font-mono); font-size:12px; color:var(--muted);
+    text-align:right; line-height:1.8; letter-spacing:0.05em;
+  }
+  @media(max-width:768px){.hero-coords{display:none;}}
+
+  .scroll-hint{
+    position:absolute; bottom:40px; left:24px;
+    font-family:var(--font-mono); font-size:12px; color:var(--muted);
+    letter-spacing:0.2em; display:flex; align-items:center; gap:10px;
+  }
+  .scroll-hint .line{width:1px; height:40px; background:linear-gradient(var(--accent), transparent); animation:scrollline 2s infinite;}
+  @keyframes scrollline{0%{opacity:0.2;} 50%{opacity:1;} 100%{opacity:0.2;}}
+
+  /* ===== Section number tag ===== */
+  .sec-id{
+    font-family:var(--font-mono); font-size:60px; font-weight:700;
+    position:absolute; top:90px; right:24px; color:transparent;
+    -webkit-text-stroke:1px var(--line); opacity:.6; user-select:none;
+  }
+  @media(max-width:768px){.sec-id{display:none;}}
+
+  /* ===== Bio / About ===== */
+  .bio-grid{display:grid; grid-template-columns: 1.1fr 1fr; gap:64px; align-items:start;}
+  @media(max-width:860px){.bio-grid{grid-template-columns:1fr; gap:40px;}}
+  .bio-photo{
+    aspect-ratio:4/5; border-radius:4px; overflow:hidden; position:relative;
+    border:1px solid var(--line); background:var(--panel);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .bio-photo .frame-label{
+    position:absolute; top:16px; left:16px; font-family:var(--font-mono);
+    font-size:11px; color:var(--accent); letter-spacing:0.2em;
+  }
+  .bio-photo .ph-placeholder{
+    font-family:var(--font-mono); color:var(--muted); font-size:13px; text-align:center; padding:24px;
+  }
+  .bio-photo img{width:100%; height:100%; object-fit:cover;}
+  .bio-photo .corner{position:absolute; width:18px; height:18px; border:1px solid var(--accent); opacity:.5;}
+  .bio-photo .tl{top:10px; left:10px; border-right:0; border-bottom:0;}
+  .bio-photo .br{bottom:10px; right:10px; border-left:0; border-top:0;}
+
+  .bio-text h3{font-family:var(--font-display); font-size:28px; margin-bottom:8px; font-weight:700;}
+  .bio-role{color:var(--accent); font-family:var(--font-mono); font-size:14px; margin-bottom:24px;}
+  .bio-text p{color:var(--muted); margin-bottom:16px;}
+  .bio-meta{margin-top:32px; display:grid; grid-template-columns:1fr 1fr; gap:16px; font-family:var(--font-mono); font-size:13px;}
+  .bio-meta div span{display:block; color:var(--muted); font-size:11px; letter-spacing:0.15em; text-transform:uppercase; margin-bottom:4px;}
+
+  /* ===== Education / Experience layout with photo ===== */
+  .edu-grid{display:grid; grid-template-columns:1fr 320px; gap:64px; align-items:start;}
+  @media(max-width:860px){.edu-grid{grid-template-columns:1fr; gap:40px;}}
+  .edu-photo{
+    aspect-ratio:4/5; border-radius:4px; overflow:hidden; position:relative;
+    border:1px solid var(--line); background:var(--panel);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .edu-photo img{width:100%; height:100%; object-fit:cover;}
+  .edu-photo .frame-label{
+    position:absolute; top:16px; left:16px; font-family:var(--font-mono);
+    font-size:11px; color:var(--accent); letter-spacing:0.2em; z-index:2;
+  }
+  .edu-photo .ph-placeholder{
+    font-family:var(--font-mono); color:var(--muted); font-size:13px; text-align:center; padding:24px;
+  }
+  .edu-photo .corner{position:absolute; width:18px; height:18px; border:1px solid var(--accent); opacity:.5; z-index:2;}
+  .edu-photo .tl{top:10px; left:10px; border-right:0; border-bottom:0;}
+  .edu-photo .br{bottom:10px; right:10px; border-left:0; border-top:0;}
+  .timeline{position:relative; padding-left:32px; border-left:1px solid var(--line);}
+  .t-item{position:relative; padding-bottom:48px;}
+  .t-item:last-child{padding-bottom:0;}
+  .t-item::before{
+    content:""; position:absolute; left:-37px; top:4px;
+    width:11px; height:11px; border-radius:50%; background:var(--bg);
+    border:2px solid var(--accent);
+  }
+  .t-period{font-family:var(--font-mono); font-size:12px; color:var(--accent); letter-spacing:0.1em; margin-bottom:6px;}
+  .t-title{font-family:var(--font-display); font-weight:700; font-size:20px; margin-bottom:4px; margin-top:40px;}
+  .t-content .t-title{margin-top:0;}
+  .t-org{color:var(--muted); font-size:14px; margin-bottom:10px;}
+  .t-desc{color:var(--muted); font-size:14px; max-width:560px;}
+
+  .t-content{display:grid; grid-template-columns:1fr 220px; gap:24px; align-items:start;}
+  @media(max-width:700px){.t-content{grid-template-columns:1fr;}}
+  .t-photo{
+    width:220px; height:150px; border:1px solid var(--line); border-radius:4px;
+    background:rgba(255,255,255,0.02); display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+  .t-photo img{width:100%; height:100%; object-fit:cover;}
+  .t-photo span{
+    font-family:var(--font-mono); font-size:10px; color:var(--muted);
+    letter-spacing:0.1em; text-align:center; padding:6px;
+  }
+  @media(max-width:700px){.t-photo{width:100%; margin-top:12px;}}
+
+  /* ===== Skills ===== */
+  .skills-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:1px; background:var(--line); border:1px solid var(--line);}
+  .skill-card{background:var(--bg-soft); padding:32px; transition:background .25s;}
+  .skill-card:hover{background:var(--panel);}
+  .skill-card h4{font-family:var(--font-mono); font-size:12px; letter-spacing:0.2em; text-transform:uppercase; color:var(--accent); margin-bottom:16px;}
+  .skill-tags{display:flex; flex-wrap:wrap; gap:8px;}
+  .skill-tag{
+    font-size:13px; padding:6px 12px; border:1px solid var(--line); border-radius:2px; color:var(--text);
+    font-family:var(--font-mono);
+  }
+
+  /* ===== Projects ===== */
+  .projects{display:flex; flex-direction:column; gap:1px; border:1px solid var(--line);}
+  .project{
+    display:grid; grid-template-columns:200px 80px 1fr; gap:24px; align-items:center;
+    padding:32px; background:var(--bg-soft); transition:background .3s; border-bottom:1px solid var(--line);
+    text-decoration:none; color:inherit;
+  }
+  .project:last-child{border-bottom:none;}
+  .project:hover{background:var(--panel);}
+  .project:hover .project-title{color:var(--accent);}
+  .project-photo{
+    width:200px; height:140px; border:1px solid var(--line); border-radius:4px;
+    background:rgba(255,255,255,0.02); display:flex; align-items:center; justify-content:center;
+    overflow:hidden; flex-shrink:0;
+  }
+  .project-photo img{width:100%; height:100%; object-fit:cover;}
+  .project-photo span{
+    font-family:var(--font-mono); font-size:10px; color:var(--muted);
+    letter-spacing:0.1em; text-align:center; padding:6px;
+  }
+  .project-index{font-family:var(--font-mono); color:var(--muted); font-size:14px;}
+  .project-title{font-family:var(--font-display); font-weight:700; font-size:22px; margin-bottom:8px; transition:color .25s;}
+  .project-desc{color:var(--muted); font-size:14px; margin-bottom:12px; max-width:480px;}
+  .project-stack{display:flex; gap:8px; flex-wrap:wrap;}
+  .project-stack span{font-family:var(--font-mono); font-size:11px; color:var(--accent); border:1px solid var(--accent-dim); padding:3px 8px; border-radius:2px;}
+  @media(max-width:700px){
+    .project{grid-template-columns:1fr; gap:12px;}
+    .project-photo{width:100%; height:160px;}
+  }
+
+  /* ===== Contact ===== */
+  .contact-wrap{
+    display:grid; grid-template-columns:1.3fr 1fr; gap:64px; align-items:end;
+  }
+  @media(max-width:860px){.contact-wrap{grid-template-columns:1fr; gap:40px;}}
+  .contact-big{font-family:var(--font-display); font-weight:800; font-size:clamp(36px,6vw,72px); line-height:1.05; letter-spacing:-0.02em;}
+  .contact-big .accent{
+    background:linear-gradient(120deg, var(--accent), var(--accent2));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .contact-list{display:flex; flex-direction:column; gap:20px;}
+  .contact-row{
+    display:flex; justify-content:space-between; align-items:center;
+    padding-bottom:16px; border-bottom:1px solid var(--line);
+    font-family:var(--font-mono); font-size:14px;
+  }
+  .contact-row span:first-child{color:var(--muted); letter-spacing:0.1em; text-transform:uppercase; font-size:11px;}
+  .contact-row a{color:var(--text); transition:color .2s;}
+  .contact-row a:hover{color:var(--accent);}
+
+  footer{
+    padding:32px 0; border-top:1px solid var(--line);
+    text-align:center; font-family:var(--font-mono); font-size:12px; color:var(--muted);
+    letter-spacing:0.1em;
+  }
+
+  /* reduced motion */
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; transition-duration:0.01ms !important;}
+  }
+
+  /* focus visibility */
+  a:focus-visible, button:focus-visible{outline:2px solid var(--accent); outline-offset:3px;}
+</style>
+</head>
+<body>
+
+<canvas id="stars-canvas"></canvas>
+
+<nav>
+  <div class="nav-inner">
+    <div class="logo"><span class="dot"></span> chindy.dev</div>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">☰</button>
+    <div class="nav-links" id="navLinks">
+      <a href="#about">Profile</a>
+      <a href="#education">Education</a>
+      <a href="#experience">Experience</a>
+      <a href="#skills">Skills</a>
+      <a href="#projects">Projects</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </div>
+</nav>
+
+<div class="content">
+
+  <!-- HERO / COVER -->
+  <section class="hero wrap" id="home">
+    <div class="hero-tag"><span class="pulse"></span> Chindy's portofolio — Padang, ID</div>
+    <h1>Hello<br>I am <span class="accent">Chindy</span></h1>
+    <div class="hero-sub">Data Enthusiast.</div>
+    <div class="hero-cta">
+      <a href="#projects" class="btn btn-primary">See My Projects →</a>
+      <a href="#contact" class="btn btn-ghost">Contact Me</a>
+    </div>
+    <div class="scroll-hint"><div class="line"></div> SCROLL</div>
+    <div class="hero-coords">
+      LAT 1.1456° N<br>
+      LONG 104.0305° E<br>
+      STATUS: AVAILABLE FOR WORK
+    </div>
+  </section>
+
+  <!-- BIODATA -->
+  <section class="wrap" id="about">
+    <div class="sec-id">01</div>
+    <div class="eyebrow">Profile</div>
+    <h2>About Me</h2>
+    <div class="bio-grid">
+      <div class="bio-photo">
+        <img src="C.JPG" alt="Chindy">
+        <div class="corner tl"></div>
+        <div class="corner br"></div>
+      </div>
+      <div class="bio-text">
+        <h3>Chindy Rahmawati</h3>
+        <div class="bio-role">Fresh Graduate in Computer Science from Padang State University (Universitas Negeri Padang)
+        with a strong interest in Machine Learning, Data Science, and Digital Technology.</div>
+        <p> Experienced
+        in social media management, IT support, and organizational leadership through internships and
+        student organizations. Skilled in content planning, public communication, data processing, and
+        problem-solving, with the ability to adapt quickly and work effectively in collaborative
+        environments. </p>
+        <p>Passionate about continuous learning and contributing innovative solutions in the
+        technology field.</p>
+        <div class="bio-meta">
+          <div><span>Loc</span>Padang, Indonesia</div>
+          <div><span>Focus</span>Machine Learning, Data Science, Web Development, Social Media Management</div>
+          <div><span>Skills</span>Python, JavaScript, SQL, HTML, CSS</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EDUCATION -->
+  <section class="wrap" id="education">
+    <div class="sec-id">02</div>  
+    <h2>Education</h2>
+    <div class="edu-grid">
+      <div class="timeline">
+        <div class="t-item">
+          <div class="t-period">2022 — 2026</div>
+          <div class="t-title">Bachelor of Computer Science</div>
+          <div class="t-org">Universitas Negeri Padang</div>
+          <div class="t-desc">Focused on Machine Learning and Computer Vision. Graduated with a GPA of 3.76, with a thesis "APDetect: YOLOv8-Based PPE Detection System at Varying Observation Distances," achieving precision and mAP above 90%.</div>
+        </div>
+        <div class="t-item">
+          <div class="t-period">2019 — 2022</div>
+          <div class="t-title">Senior High School</div>
+          <div class="t-org">SMA Babussalam Pekanbaru — Science Major (MIPA)</div>
+          <div class="t-desc">Built a foundation in analytical thinking and problem-solving, sparking an early interest in technology.</div>
+        </div>
+      </div>
+      <div class="edu-photo">
+        <div class="corner tl"></div>
+        <div class="corner br"></div>
+        <img src="kuliahh.jpeg" alt="Chindy">
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section class="wrap" id="experience">
+    <div class="sec-id">03</div>
+    <h2>Experience</h2>
+    <div class="timeline">
+      <div class="t-item">
+        <div class="t-period">DEC 2025 — PRESENT</div>
+        <div class="t-content">
+          <div>
+            <div class="t-title">Social Media Specialist (Freelance)</div>
+            <div class="t-org">Monoframe Studio</div>
+            <div class="t-desc">Plan weekly content timelines and develop creative content ideas aligned with current social media trends. Create engaging, trend-driven content—particularly for TikTok—to boost brand awareness and audience interaction. Prepare monthly social media insight reports and analyze public sentiment to evaluate content performance.</div>
+          </div>
+          <div class="t-photo">
+            <img src="intern3.png" alt="Social Media">
+          </div>
+        </div>
+      </div>
+      <div class="t-item">
+        <div class="t-period">SEP 2025 — NOV 2025</div>
+        <div class="t-content">
+          <div>
+            <div class="t-title">IT (Internship)</div>
+            <div class="t-org">DPRD Sumatera Barat</div>
+            <div class="t-desc">Documented meeting results and prepared administrative reports to support organizational communication. Created and managed informational content for social media to improve public engagement. Assisted in hardware inventory management and routine health checks on office devices, and supported planning for a management information system.</div>
+          </div>
+          <div class="t-photo">
+            <img src="intern1.png" alt="IT Internship">
+          </div>
+        </div>
+      </div>
+      <div class="t-item">
+        <div class="t-period">SEP 2023 — DEC 2023</div>
+        <div class="t-content">
+          <div>
+            <div class="t-title">Business Analyst (Internship)</div>
+            <div class="t-org">APINDO UMKM Merdeka</div>
+            <div class="t-desc">Identified and evaluated key issues for UMKM Sambal Dapur Abi. Managed digital marketing activities through marketplaces and social media to increase sales, and managed schedule distribution with prioritized scales for implementation effectiveness.</div>
+          </div>
+          <div class="t-photo">
+          <img src="intern2.png" alt="Business Analyst"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section class="wrap" id="skills">
+    <div class="sec-id">04</div>
+    <h2>Skills</h2>
+    <div class="skills-grid">
+      <div class="skill-card">
+        <h4>Programming Languages</h4>
+        <div class="skill-tags">
+          <span class="skill-tag">Python</span>
+          <span class="skill-tag">Java</span>
+          <span class="skill-tag">C</span>
+          <span class="skill-tag">C++</span>
+          <span class="skill-tag">JavaScript</span>
+          <span class="skill-tag">MySQL / SQL</span>
+          <span class="skill-tag">HTML/CSS</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <h4>Languages</h4>
+        <div class="skill-tags">
+          <span class="skill-tag">Indonesia</span>
+          <span class="skill-tag">English</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <h4>Office &amp; Tools</h4>
+        <div class="skill-tags">
+          <span class="skill-tag">Microsoft Word</span>
+          <span class="skill-tag">Microsoft Excel</span>
+          <span class="skill-tag">Microsoft PowerPoint</span>
+          <span class="skill-tag">Git</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <h4>Soft Skills</h4>
+        <div class="skill-tags">
+          <span class="skill-tag">Problem Solving</span>
+          <span class="skill-tag">Creative Thinking</span>
+          <span class="skill-tag">Social Media Marketing</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<!-- PROJECTS -->
+ <section class="wrap" id="projects">
+    <div class="sec-id">05</div>
+    <div class="eyebrow">Projects</div>
+    <h2>Proyek Pilihan</h2>
+    <div class="projects">
+      <a href="https://github.com/chyraa/APDetect" target="_blank" rel="noopener noreferrer" class="project">
+        <div class="project-photo"><img src="project.png" ></div>
+        <div class="project-index">01</div>
+        <div>
+          <div class="project-title">APDetect — PPE Detection System</div>
+          <div class="project-desc">Sistem deteksi Alat Pelindung Diri (APD) berbasis YOLOv8 yang mampu mengenali penggunaan safety helmet dan vest pada berbagai jarak pengamatan, dengan precision dan mAP di atas 90%. Sebagai pengembang utama, saya merancang dan melatih model deteksi, serta membangun fitur unduh hasil deteksi dalam format PDF dan dasbor pemantauan untuk visualisasi data secara real-time. Proyek ini merupakan inti dari tugas akhir (skripsi) saya.</div>
+          <div class="project-stack"><span>YOLOv8</span><span>Python</span><span>Computer Vision</span><span>Colab</span><span>Dashboard</span></div>
+        </div>
+      </a>
+      <a href="https://github.com/chyraa/LaundryInn" target="_blank" rel="noopener noreferrer" class="project">
+        <div class="project-photo"><span>Add photo<br>02</span></div>
+        <div class="project-index">02</div>
+        <div>
+          <div class="project-title">LaundryIn — Online Laundry Booking App</div>
+          <div class="project-desc">Aplikasi pemesanan layanan laundry secara online yang dirancang khusus untuk lingkungan kampus Universitas Negeri Padang (UNP), dikembangkan sebagai proyek tugas akhir mata kuliah Technopreneurship. Berperan sebagai Frontend Developer, saya membangun tampilan antarmuka pengguna agar proses pemesanan, pemilihan layanan, dan pelacakan status laundry terasa mudah dan intuitif bagi pengguna.</div>
+          <div class="project-stack"><span>Frontend Development</span><span>UI Implementation</span><span>Technopreneurship</span></div>
+        </div>
+      </a>
+      <a href="https://github.com/rfahreza/SkintoneClassifier" target="_blank" rel="noopener noreferrer" class="project">
+        <div class="project-photo"><img src="skintone.png" ></div>
+        <div class="project-index">03</div>
+        <div>
+          <div class="project-title">SkinTone Classifier</div>
+          <div class="project-desc">Capstone project pada program Coding Camp Machine Learning Engineer untuk mengklasifikasikan jenis warna kulit dari gambar wajah. Berperan sebagai Machine Learning Engineer, saya bertanggung jawab dalam pengolahan dan preprocessing dataset, serta perancangan, pelatihan, dan evaluasi model machine learning agar dapat melakukan klasifikasi dengan akurat.</div>
+          <div class="project-stack"><span>Machine Learning</span><span>Python</span><span>Data Preprocessing</span><span>Model Training</span></div>
+        </div>
+      </a>
+      <a href="https://github.com/chyraa/chatbot-api" target="_blank" rel="noopener noreferrer" class="project">
+        <div class="project-photo"><img src="chat.png" ></div>
+        <div class="project-index">04</div>
+        <div>
+          <div class="project-title">Aplikasi Chat</div>
+          <div class="project-desc">Aplikasi chat sederhana yang dikembangkan secara kelompok sebagai tugas kuliah, dibangun menggunakan Node.js. Mengerjakan keseluruhan proses backend mulai dari logika percakapan dan alur respon.</div>
+          <div class="project-stack"><span>Node.js</span><span>JavaScript</span><span>chat Logic</span></div>
+        </div>
+      </a>
+      <a href="https://github.com/chyraa/Rice-Image-Classification" target="_blank" rel="noopener noreferrer" class="project">
+        <div class="project-photo"><img src="project1.png" ></div>
+        <div class="project-index">05</div>
+        <div>
+          <div class="project-title">Rice Image Classification</div>
+          <div class="project-desc">Proyek mingguan dalam program Coding Camp untuk mengklasifikasikan jenis-jenis beras berdasarkan input gambar menggunakan model machine learning. Proyek ini melatih kemampuan dalam pengolahan data gambar, pelatihan model klasifikasi, serta evaluasi performa model.</div>
+          <div class="project-stack"><span>Image Classification</span><span>Machine Learning</span><span>Python</span></div>
+        </div>
+      </a>
+      <a href="hhttps://github.com/chyraa/Proyek-Analisis-Sentimen-Review-Aplikasi-DANA" target="_blank" rel="noopener noreferrer" class="project">
+        <div class="project-photo"><span>Add photo<br>06</span></div>
+        <div class="project-index">06</div>
+        <div>
+          <div class="project-title">Analisis Sentimen Aplikasi DANA</div>
+          <div class="project-desc">Tugas dalam program Coding Camp untuk melakukan analisis sentimen terhadap ulasan pengguna aplikasi DANA. Proyek ini meliputi pengolahan teks, pengelompokan kata berdasarkan kategori sentimen (positif, negatif, netral), serta interpretasi hasil analisis untuk memahami persepsi pengguna terhadap aplikasi.</div>
+          <div class="project-stack"><span>NLP</span><span>Sentiment Analysis</span><span>Text Processing</span><span>Python</span></div>
+        </div>
+      </a>
+      <a href="https://github.com/chyraa/NutriMama-Balita" target="_blank" rel="noopener noreferrer" class="project">
+        <div class="project-photo"><img src="nutri.png" ></div>
+        <div class="project-index">07</div>
+        <div>
+          <div class="project-title">Nutri Mama Balita</div>
+          <div class="project-desc">Aplikasi mobile berbasis Flutter sebagai tugas akhir mata kuliah Mobile Programming, dirancang untuk membantu ibu memantau status gizi balita. Berperan sebagai UI/UX Designer, saya merancang alur pengguna dan tampilan antarmuka aplikasi agar informasi gizi tersaji secara jelas, ramah, dan mudah dipahami.</div>
+          <div class="project-stack"><span>Flutter</span><span>UI/UX Design</span><span>Mobile Development</span></div>
+        </div>
+      </a>
+      <a href="https://github.com/chyraa/aplikasiCuaca" target="_blank" rel="noopener noreferrer" class="project">
+        <div class="project-photo"><img src="cuaca.png" ></div>
+        <div class="project-index">08</div>
+        <div>
+          <div class="project-title">Aplikasi Cuaca</div>
+          <div class="project-desc">Aplikasi cuaca sederhana berbasis Node.js yang dikembangkan sebagai tugas kuliah, menampilkan informasi cuaca secara real-time dengan memanfaatkan API publik yang tersedia. Proyek ini berfokus pada integrasi API dan penyajian data cuaca secara ringkas dan informatif.</div>
+          <div class="project-stack"><span>Node.js</span><span>API Integration</span><span>JavaScript</span></div>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="wrap" id="contact">
+    <div class="sec-id">06</div>
+    <div class="contact-wrap">
+      <div class="contact-big">Let's Connect<br>and discuss<br><span class="accent">new opportunities.</span></div>
+      <div class="contact-list">
+        <div class="contact-row"><span>Email</span><a href="mailto:chindyrahmawati775@gmail.com">chindyrahmawati775@gmail.com</a></div>
+        <div class="contact-row"><span>LinkedIn</span><a href="https://linkedin.com/in/chindy-rahmawati" target="_blank">linkedin.com/in/chindy-rahmawati</a></div>
+        <div class="contact-row"><span>GitHub</span><a href="https://github.com/chyraa" target="_blank">github.com/chyraa</a></div>
+        <div class="contact-row"><span>Loc</span><span>Padang, Indonesia</span></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    © 2026 CHINDY — DESIGNED &amp; BUILT WITH PYTHON-LEVEL PRECISION
+  </footer>
+
+</div>
+
+<script>
+  // Mobile nav toggle
+  const navToggle = document.getElementById('navToggle');
+  const navLinks = document.getElementById('navLinks');
+  navToggle.addEventListener('click', () => navLinks.classList.toggle('open'));
+  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
+
+  // Starfield canvas with parallax + occasional shooting stars
+  const canvas = document.getElementById('stars-canvas');
+  const ctx = canvas.getContext('2d');
+  let w, h, stars = [], shooting = [];
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function resize(){
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight * 3; // tall enough for parallax across scroll
+    initStars();
+  }
+
+  function initStars(){
+    stars = [];
+    const count = Math.floor((w*h) / 4000);
+    for(let i=0;i<count;i++){
+      stars.push({
+        x: Math.random()*w,
+        y: Math.random()*h,
+        r: Math.random()*1.4 + 0.2,
+        baseAlpha: Math.random()*0.6 + 0.2,
+        twinkleSpeed: Math.random()*0.02 + 0.005,
+        twinklePhase: Math.random()*Math.PI*2,
+        layer: Math.random() < 0.15 ? 2 : (Math.random() < 0.5 ? 1 : 0)
+      });
+    }
+  }
+
+  function maybeSpawnShootingStar(){
+    if(reduceMotion) return;
+    if(Math.random() < 0.012 && shooting.length < 2){
+      const startX = Math.random()*w*0.6 + w*0.2;
+      const startY = Math.random()*h*0.3;
+      shooting.push({
+        x: startX, y: startY,
+        vx: -(Math.random()*4+4), vy: (Math.random()*2+2),
+        life: 0, maxLife: 60 + Math.random()*30
+      });
+    }
+  }
+
+  let scrollY = 0;
+  window.addEventListener('scroll', () => { scrollY = window.scrollY; });
+
+  let t = 0;
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    t += 1;
+
+    for(const s of stars){
+      let alpha = s.baseAlpha;
+      if(!reduceMotion){
+        alpha = s.baseAlpha + Math.sin(t*s.twinkleSpeed + s.twinklePhase) * 0.25;
+      }
+      const parallax = scrollY * (0.05 + s.layer*0.08);
+      let y = (s.y - parallax) % h;
+      if(y < 0) y += h;
+      ctx.beginPath();
+      ctx.fillStyle = `rgba(232,237,247,${Math.max(alpha,0.05)})`;
+      ctx.arc(s.x, y, s.r + s.layer*0.3, 0, Math.PI*2);
+      ctx.fill();
+    }
+
+    maybeSpawnShootingStar();
+    for(let i = shooting.length-1; i>=0; i--){
+      const sh = shooting[i];
+      sh.x += sh.vx; sh.y += sh.vy; sh.life++;
+      const alpha = 1 - sh.life/sh.maxLife;
+      if(alpha <= 0 || sh.x < -50 || sh.y > h+50){ shooting.splice(i,1); continue; }
+      ctx.beginPath();
+      ctx.strokeStyle = `rgba(124,247,208,${alpha*0.9})`;
+      ctx.lineWidth = 1.5;
+      ctx.moveTo(sh.x, sh.y);
+      ctx.lineTo(sh.x - sh.vx*8, sh.y - sh.vy*8);
+      ctx.stroke();
+    }
+
+    requestAnimationFrame(draw);
+  }
+
+  resize();
+  window.addEventListener('resize', resize);
+  draw();
+</script>
+
+</body>
+</html>
